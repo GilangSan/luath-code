@@ -11,7 +11,7 @@ import {
 	FirstTimeSetupComponent,
 	type FirstTimeSetupResult,
 } from "../src/modes/interactive/components/first-time-setup.ts";
-import { piLogoLines, piWordmark, supportsPiLogo } from "../src/modes/interactive/components/pi-logo.ts";
+import { luathWordmark } from "../src/modes/interactive/components/pi-logo.ts";
 import { initTheme } from "../src/modes/interactive/theme/theme.ts";
 
 describe("shouldRunFirstTimeSetup", () => {
@@ -108,14 +108,14 @@ describe("FirstTimeSetupComponent", () => {
 		setKeybindings(KeybindingsManager.create());
 	});
 
-	it("renders the colored pi logo and analytics opt-in without a theme picker", () => {
+	it("renders the Luath Code wordmark and analytics opt-in without a theme picker", () => {
 		const component = new FirstTimeSetupComponent({
 			onSubmit: vi.fn(),
 			onCancel: vi.fn(),
 		});
 
 		const output = component.render(80).join("\n");
-		const expectedLogoLines = supportsPiLogo() ? piLogoLines() : [piWordmark()];
+		const expectedLogoLines = [luathWordmark()];
 
 		for (const line of expectedLogoLines) {
 			expect(output).toContain(line);

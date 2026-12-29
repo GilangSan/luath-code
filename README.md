@@ -1,8 +1,8 @@
 # Luath Code
 
-Run [Pi](https://github.com/badlogic/pi-mono) in your terminal with [Luath Router](https://router.luath.web.id) as the default provider. Sign in through your browser, open a project, and ask Pi to explain a file or work on a change.
+Run Luath Code in your terminal with [Luath Router](https://router.luath.web.id) as the default provider. Sign in through your browser, open a project, and ask Luath Code to explain a file or work on a change.
 
-This is a source fork of [Pi](https://github.com/earendil-works/pi). The [CLI entry point](packages/coding-agent/src/cli.ts) initializes [Luath Router](packages/coding-agent/src/luath.ts) and [browser authentication](packages/coding-agent/src/luath-login.ts) directly. The agent loop, tools and terminal UI come from the source in this repository.
+The [CLI entry point](packages/coding-agent/src/cli.ts) initializes [Luath Router](packages/coding-agent/src/luath.ts) and [browser authentication](packages/coding-agent/src/luath-login.ts) directly. The agent loop, tools and terminal UI come from the source in this repository.
 
 **Preview · Install from GitHub.** This project has not been published to npm. The commands below install dependencies from the lockfile.
 
@@ -39,24 +39,24 @@ From a trusted project containing a README, run this command. It sends the promp
 luath --no-session --tools read -p "Read README.md and summarize the setup instructions."
 ```
 
-Run `luath` for an interactive session. By default Pi can read and write files and execute shell commands. Review changes with `git diff` before committing. Tool selection alone does not isolate a project from the rest of your machine.
+Run `luath` for an interactive session. By default Luath Code can read and write files and execute shell commands. Review changes with `git diff` before committing. Tool selection alone does not isolate a project from the rest of your machine.
 
 ## Commands
 
 | Command | What it does |
 | --- | --- |
 | `luath login` | Connect a Router account through a browser. |
-| `luath` | Start Pi in the current directory. First interactive use can start login automatically. |
+| `luath` | Start Luath Code in the current directory. First interactive use can start login automatically. |
 | `luath --tools read` | Start a session with only the built-in read tool selected. |
 | `luath -p "Explain this project"` | Print a response and exit. |
 | `luath --continue` | Continue the most recent session in this directory. |
 | `luath --resume` | Choose a saved session. |
 | `luath --list-models luath` | List matching models after authentication. |
-| `luath logout` | Revoke the browser-issued Pi key and remove it from the profile. |
-| `luath --help` | Show the upstream Pi options. |
-| `luath --version` | Print the upstream Pi version. |
+| `luath logout` | Revoke the browser-issued Luath Code key and remove it from the profile. |
+| `luath --help` | Show the Luath Code options. |
+| `luath --version` | Print the Luath Code version. |
 
-The CLI handles login and logout as the first argument. Other arguments pass through to Pi. For more examples, see the [upstream CLI reference](https://github.com/badlogic/pi-mono/blob/d5c6ac060b2949b62a0ff274da7e27fb10ed0cbb/packages/coding-agent/docs/cli.md).
+The CLI handles login and logout as the first argument. Other arguments pass through to Luath Code. For more examples, see the [upstream CLI reference](https://github.com/badlogic/pi-mono/blob/d5c6ac060b2949b62a0ff274da7e27fb10ed0cbb/packages/coding-agent/docs/cli.md).
 
 ## Installation options
 
@@ -71,7 +71,7 @@ npm run hydrate:model-data
 node test-luath.mjs
 ```
 
-To uninstall, run `luath logout` first, then remove only the symlink you created at `~/.local/bin/luath`. Your local sessions and settings remain under `~/.luath/agent`. Review them before removing that directory. Your ordinary Pi profile is separate.
+To uninstall, run `luath logout` first, then remove only the symlink you created at `~/.local/bin/luath`. Your local sessions and settings remain under `~/.luath/agent`. Review them before removing that directory. Your ordinary Luath Code profile is separate.
 
 ## Guides
 

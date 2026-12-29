@@ -1,0 +1,62 @@
+name: Luath upstream sync
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'
+concurrency: luath-sync
+permissions:
+  contents: read
+jobs:
+  prepare:
+    if: github.repository == 'GilangSan/luath-code' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      revision: ${{ steps.sync.outputs.revision }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: sync
+        run: |
+          set -eu
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git fetch --no-tags https://github.com/earendil-works/pi.git main
+          upstream=$(git rev-parse FETCH_HEAD)
+          if git merge-base --is-ancestor "$upstream" HEAD; then
+            echo "Up to date with $upstream" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if git rev-parse --verify -q origin/luath/upstream; then
+            git merge --no-edit origin/luath/upstream
+          fi
+          if ! git merge-base --is-ancestor "$upstream" HEAD; then
+            git merge --no-ff --no-commit "$upstream"
+            git restore --source=HEAD --staged --worktree -- .github/workflows
+            git commit -m "Sync upstream $upstream"
+          fi
+          git push origin HEAD:refs/heads/luath/upstream
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo '[Review update](https://github.com/GilangSan/luath-code/compare/main...luath/upstream?expand=1)' >> "$GITHUB_STEP_SUMMARY"
+  verify:
+    needs: prepare
+    if: needs.prepare.outputs.revision != ''
+    uses: ./.github/workflows/luath-check.yml
+    with:
+      revision: ${{ needs.prepare.outputs.revision }}
+  propose:
+    needs: [prepare, verify]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if [ -z "$(gh pr list --head luath/upstream --base main --json number --jq '.[0].number // empty')" ]; then
+            gh pr create --head luath/upstream --base main --title "Sync upstream changes into Luath Code" --body "Review the verified candidate. Upstream workflow files are excluded." || echo "::warning::Open the comparison link in the summary to create the PR."
+          fi

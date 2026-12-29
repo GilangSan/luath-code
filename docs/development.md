@@ -5,7 +5,7 @@
 ## Source map
 
 - `luath.mjs` registers the workspace source resolver and loads the fork directly.
-- `packages/coding-agent/src/cli.ts` initializes Luath before Pi starts.
+- `packages/coding-agent/src/cli.ts` initializes Luath before the agent starts.
 - `packages/coding-agent/src/luath.ts` initializes the isolated profile, model settings and login commands.
 - `packages/coding-agent/src/luath-login.ts` opens the approval page, polls the Router device endpoint, and saves or revokes the resulting key.
 - `test-luath.mjs` launches the fork from source in a temporary home directory and simulates both device authorization and model responses.
@@ -43,6 +43,8 @@ Installation downloads dependencies unless already cached. The test needs a free
 
 This test does not exercise Google OAuth, production inference, or the operating system's browser opener. For a manual smoke test, use an authorized test account, check the account shown in the browser, and verify logout in the Router key list. A real model prompt spends RT.
 
-## Updating Pi
+## Upstream updates
 
-Add https://github.com/earendil-works/pi.git as an upstream remote. Review changes on a separate branch before merging. Pay special attention to the CLI entry point, profile paths, and provider schema. Run npm run check and the local integration test before release. Keep npm publication separate.
+The sync workflow checks the upstream main branch every six hours. It preserves Luath commits, stops on merge conflicts, and verifies the candidate in a separate read-only job. Review the comparison before merging into main. If GitHub blocks automated pull requests, open the comparison link from the workflow summary. Installed clones update with git pull and the dependency refresh in the README. Nothing is published to npm.
+
+Use `npm run check -- --serial` on a CI runner to run all checks sequentially.

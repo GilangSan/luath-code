@@ -780,7 +780,7 @@ export class SettingsManager {
 	}
 
 	getThemeSetting(): string | undefined {
-		const value = this.settings.theme;
+		const value = this.settings.theme ?? "light/dark";
 		if (typeof value === "string") return value;
 		return undefined;
 	}

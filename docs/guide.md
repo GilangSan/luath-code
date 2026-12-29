@@ -36,7 +36,7 @@ The CLI creates missing configuration files under `~/.luath/agent`. It preserves
 
 The initial provider is `luath`, using `https://router-api.luath.web.id/v1` and OpenAI Chat Completions. The initial model is `deepseek-v4.1-flash`. The profile uses text input, streaming usage reports, a 65,536-token local context setting and a 32,768-token output ceiling. These settings do not guarantee that every prompt fits. Router also limits the serialized request to 512 KiB and 1,024 messages, including tool history.
 
-To restore defaults, close Pi and move only the affected settings or model file to a secure backup location. Relaunch to generate the missing file. Keep credentials out of shared backups.
+To restore defaults, close Luath Code and move only the affected settings or model file to a secure backup location. Relaunch to generate the missing file. Keep credentials out of shared backups.
 
 ## Troubleshooting
 
