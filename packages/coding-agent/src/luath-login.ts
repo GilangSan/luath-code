@@ -16,7 +16,7 @@ function openBrowser() {
 	child.on("error", () => {});
 	child.unref();
 }
-async function request(action: string, code?: string, key?: string) {
+async function request<T = unknown>(action: string, code?: string, key?: string): Promise<T> {
 	const res = await fetch(`https://router-api.luath.web.id/v1/device/${action}`, {
 		method: "POST",
 		redirect: "error",
@@ -27,12 +27,12 @@ async function request(action: string, code?: string, key?: string) {
 		},
 		body: JSON.stringify({ code }),
 	});
-	if (action === "revoke" && res.status === 401) return true;
-	if (action === "token" && (res.status === 202 || res.status === 429)) return false;
+	if (action === "revoke" && res.status === 401) return true as T;
+	if (action === "token" && (res.status === 202 || res.status === 429)) return false as T;
 	if (res.status === 409)
 		throw Error("API key limit reached. Revoke an unused key at https://router.luath.web.id/api-keys");
 	if (!res.ok) throw Error(`Login request failed (${res.status}). Retry with luath login.`);
-	return res.json();
+	return (await res.json()) as T;
 }
 export async function connect(dir: string, action: string | null, open = openBrowser, pause = wait) {
 	const path = join(dir, "auth.json");
@@ -73,7 +73,7 @@ export async function connect(dir: string, action: string | null, open = openBro
 	}
 	if (!action && process.env.LUATH_KEY?.trim()) return;
 	if (!action && !process.stdin.isTTY) throw Error(`Run luath login to sign in at ${url}`);
-	const { code, device } = await request("start");
+	const { code, device } = await request<{ code: string; device: string }>("start");
 	if (!/^[A-Z2-7]{8}$/.test(code) || !/^[a-f0-9]{64}$/.test(device)) throw Error("Invalid device response");
 	console.error(
 		"Open " +
@@ -88,7 +88,7 @@ export async function connect(dir: string, action: string | null, open = openBro
 	const deadline = Date.now() + 300000;
 	while (Date.now() < deadline) {
 		await pause(3000);
-		const key = await request("token", device);
+		const key = await request<string | false>("token", device);
 		if (!key) continue;
 		if (!/^lr_pi_[a-f0-9]{64}$/.test(key)) throw Error("Invalid credential");
 		try {

@@ -36,8 +36,13 @@ const server = createServer(async (req, res) => {
   assert.equal(req.headers.authorization, "Bearer lr_pi_" + "b".repeat(64));
   assert.equal(q.model, "deepseek-v4.1-flash");
   assert.ok(q.stream && q.tools.some((t) => t.function.name === "read"));
-  const first = ++count === 1;
-  if (!first)
+  const step = ++count;
+  if (step === 2)
+    assert.ok(
+      q.messages.some((m) => Array.isArray(m.content) && m.content.some((p) => p.type === "image_url")),
+      "read image must be sent to the model",
+    );
+  if (step === 3)
     assert.ok(
       q.messages.some(
         (m) =>
@@ -64,25 +69,26 @@ const server = createServer(async (req, res) => {
   emit([
     {
       index: 0,
-      delta: first
-        ? {
-            tool_calls: [
-              {
-                index: 0,
-                id: "abc",
-                type: "function",
-                function: {
-                  name: "read",
-                  arguments: JSON.stringify({ path: "sample.txt" }),
+      delta:
+        step < 3
+          ? {
+              tool_calls: [
+                {
+                  index: 0,
+                  id: step === 1 ? "img" : "abc",
+                  type: "function",
+                  function: {
+                    name: "read",
+                    arguments: JSON.stringify({ path: step === 1 ? "sample.png" : "sample.txt" }),
+                  },
                 },
-              },
-            ],
-          }
-        : { content: "LUATH_OK" },
+              ],
+            }
+          : { content: "LUATH_OK" },
       finish_reason: null,
     },
   ]);
-  emit([{ index: 0, delta: {}, finish_reason: first ? "tool_calls" : "stop" }]);
+  emit([{ index: 0, delta: {}, finish_reason: step < 3 ? "tool_calls" : "stop" }]);
   emit([], { prompt_tokens: 10, completion_tokens: 2, total_tokens: 12 });
   res.end("data: [DONE]\n\n");
 });
@@ -98,19 +104,33 @@ try {
   );
   const model = config.providers.luath.models[0];
   assert.equal(model.contextWindow, 1000000);
-  for (const size of [65536, 128000]) {
+  assert.deepEqual(model.input, ["text", "image"]);
+  assert.equal(model.maxTokens, 128000);
+  for (const size of [65536, 1000000]) {
     model.contextWindow = size;
+    delete model.luathManagedWindow;
+    model.input = ["text"];
+    model.maxTokens = 32768;
     writeFileSync(path, JSON.stringify(config));
     assert.equal((await run("fixture", "--list-models", "luath")).code, 0);
-    assert.equal(JSON.parse(readFileSync(path)).providers.luath.models[0].contextWindow, size === 65536 ? 1000000 : size);
+    const migrated = JSON.parse(readFileSync(path)).providers.luath.models[0];
+    assert.equal(migrated.contextWindow, 1000000);
+    assert.deepEqual(migrated.input, ["text", "image"]);
+    assert.equal(migrated.maxTokens, 128000);
   }
   model.contextWindow = 1000000;
+  model.input = ["text", "image"];
+  model.maxTokens = 128000;
   assert.ok(!JSON.stringify(config).includes("fixture"));
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
   config.providers.luath.baseUrl =
     "http://127.0.0.1:" + server.address().port + "/v1";
   writeFileSync(path, JSON.stringify(config));
   writeFileSync(join(home, "sample.txt"), "sample-42");
+  writeFileSync(
+    join(home, "sample.png"),
+    Buffer.from("iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAF0lEQVR4nGP4z8BAEiJN9aiGUQ1DSgMAkPn/Afnh+ngAAAAASUVORK5CYII=", "base64"),
+  );
   const previous = globalThis.fetch;
   const key = "lr_pi_" + "b".repeat(64);
   let revoked = false;
@@ -139,7 +159,7 @@ try {
   );
   assert.equal(res.code, 0, res.text);
   assert.match(res.text, /LUATH_OK/);
-  assert.equal(count, 2);
+  assert.equal(count, 3);
   await connect(dir, "logout");
   assert.ok(revoked);
   assert.equal(

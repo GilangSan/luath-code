@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync, readFileSync, renameSync } from "node:fs";
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { connect } from "./luath-login.ts";
@@ -28,10 +28,10 @@ export async function configureLuath(args: string[]) {
 					{
 						id,
 						name: "DeepSeek V4.1 Flash",
-						input: ["text"],
+						input: ["text", "image"],
 						reasoning: false,
 						contextWindow: 1_000_000,
-						maxTokens: 32768,
+						maxTokens: 128_000,
 						compat: {
 							supportsStore: false,
 							supportsUsageInStreaming: true,
@@ -80,9 +80,15 @@ export async function configureLuath(args: string[]) {
 				/* Keep the last known window when offline. */
 			}
 		}
-		if (limit !== entry.contextWindow && readFileSync(path, "utf8") === original) {
-			entry.contextWindow = limit;
-			entry.luathManagedWindow = limit;
+		const oldTextOnly = Array.isArray(entry.input) && entry.input.length === 1 && entry.input[0] === "text";
+		const oldMaxTokens = entry.maxTokens === 32768;
+		if ((limit !== entry.contextWindow || oldTextOnly || oldMaxTokens) && readFileSync(path, "utf8") === original) {
+			if (limit !== entry.contextWindow) {
+				entry.contextWindow = limit;
+				entry.luathManagedWindow = limit;
+			}
+			if (oldTextOnly) entry.input = ["text", "image"];
+			if (oldMaxTokens) entry.maxTokens = 128_000;
 			const tmp = path + "." + process.pid + ".tmp";
 			writeFileSync(tmp, JSON.stringify(config, null, 2), { flag: "wx", mode: 0o600 });
 			renameSync(tmp, path);
