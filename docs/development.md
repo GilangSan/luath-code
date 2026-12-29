@@ -48,3 +48,7 @@ This test does not exercise Google OAuth, production inference, or the operating
 The sync workflow checks the upstream main branch every six hours. It preserves Luath commits, stops on merge conflicts, and verifies the candidate in a separate read-only job. Review the comparison before merging into main. If GitHub blocks automated pull requests, open the comparison link from the workflow summary. Installed clones update with git pull and the dependency refresh in the README. Nothing is published to npm.
 
 Use `npm run check -- --serial` on a CI runner to run all checks sequentially.
+
+### npm distribution
+
+Build the workspace with `npm run build` on a clean checkout. Run `node scripts/pack-luath.mjs /absolute/path/to/new-directory` to stage the CLI outside the repository. Run `npm pack` inside that directory. Install the resulting tarball in an empty test project and run `LUATH_TEST_CLI=/absolute/path/to/test/node_modules/.bin/luath node test-luath.mjs` from the checkout. Publish only the tested tarball after release approval. Never publish the upstream workspace packages.

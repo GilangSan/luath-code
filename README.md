@@ -4,25 +4,19 @@ Run Luath Code in your terminal with [Luath Router](https://router.luath.web.id)
 
 The [CLI entry point](packages/coding-agent/src/cli.ts) initializes [Luath Router](packages/coding-agent/src/luath.ts) and [browser authentication](packages/coding-agent/src/luath-login.ts) directly. The agent loop, tools and terminal UI come from the source in this repository.
 
-**Preview · Install from GitHub.** This project has not been published to npm. The commands below install dependencies from the lockfile.
-
 ## Quick start
 
-These shell examples target Linux and macOS. You need Git, Node.js 22.19.0 or later, and npm. Check your version with `node --version`.
+Use Node.js 22.19.0 or later and npm.
 
 ```sh
-git clone https://github.com/GilangSan/luath-code.git
-cd luath-code
-npm ci --ignore-scripts
-npm run hydrate:model-data
-node test-luath.mjs
-mkdir -p "$HOME/.local/bin"
-ln -s "$PWD/luath.mjs" "$HOME/.local/bin/luath"
-export PATH="$HOME/.local/bin:$PATH"
+npm install -g luath-code
 luath login
+luath
 ```
 
-The test runs against a local simulator. Its sample code is fictional. Use only the code printed by **your own** `luath login` command.
+Without a global install, use `npx luath-code@latest login` and then `npx luath-code@latest`. Both `luath` and `luath-code` launch the same CLI. To update, run `npm install -g luath-code@latest`. To uninstall, run `luath logout` followed by `npm uninstall -g luath-code`.
+
+Use only the code printed by **your own** `luath login` command.
 
 1. If your browser does not open, visit [Connect Luath Code](https://router.luath.web.id/sign-in?pi=1).
 2. Sign in with Google and check the account shown on the page.
@@ -58,7 +52,21 @@ Run `luath` for an interactive session. By default Luath Code can read and write
 
 The CLI handles login and logout as the first argument. Other arguments pass through to Luath Code. For more examples, see the [upstream CLI reference](https://github.com/badlogic/pi-mono/blob/d5c6ac060b2949b62a0ff274da7e27fb10ed0cbb/packages/coding-agent/docs/cli.md).
 
-## Installation options
+## Optional installation from source
+
+These shell examples target Linux and macOS. You need Git, Node.js 22.19.0 or later, and npm. Check your version with `node --version`.
+
+```sh
+git clone https://github.com/GilangSan/luath-code.git
+cd luath-code
+npm ci --ignore-scripts
+npm run hydrate:model-data
+node test-luath.mjs
+mkdir -p "$HOME/.local/bin"
+ln -s "$PWD/luath.mjs" "$HOME/.local/bin/luath"
+export PATH="$HOME/.local/bin:$PATH"
+luath login
+```
 
 Keep the clone in place and include `~/.local/bin` in your shell PATH. If a command named luath already exists, check its destination before replacing it. You can also skip the symlink and use `node luath.mjs login` or `node /absolute/path/to/luath-code/luath.mjs` from any project.
 

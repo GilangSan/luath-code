@@ -10,7 +10,7 @@ const run = (key, ...args) =>
   new Promise((resolve) => {
     const p = spawn(
       process.execPath,
-      [new URL("luath.mjs", import.meta.url).pathname, ...args],
+      [process.env.LUATH_TEST_CLI || new URL("luath.mjs", import.meta.url).pathname, ...args],
       {
         stdio: ["ignore", "pipe", "pipe"],
         cwd: home,
