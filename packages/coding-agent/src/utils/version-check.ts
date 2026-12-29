@@ -1,8 +1,11 @@
 import { compare, valid } from "semver";
+import { PACKAGE_NAME } from "../config.ts";
 import { fetchWithRetry } from "./management-http.ts";
 import { getPiUserAgent } from "./pi-user-agent.ts";
 
 const LATEST_VERSION_URL = "https://pi.dev/api/latest-version";
+const UPSTREAM_PACKAGE_NAME = "@earendil-works/pi-coding-agent";
+const NPM_REGISTRY_URL = "https://registry.npmjs.org";
 const DEFAULT_VERSION_CHECK_TIMEOUT_MS = 10000;
 
 export interface LatestPiRelease {
@@ -48,11 +51,44 @@ export function isNewerPackageVersion(candidateVersion: string, currentVersion: 
 	return candidateVersion.trim() !== currentVersion.trim();
 }
 
+export async function getLatestNpmPackageRelease(
+	packageName: string,
+	currentVersion: string,
+	options: { timeoutMs?: number; retry?: boolean } = {},
+): Promise<LatestPiRelease | undefined> {
+	const response = await fetchWithRetry(
+		`${NPM_REGISTRY_URL}/${encodeURIComponent(packageName)}/latest`,
+		{
+			headers: {
+				"User-Agent": getPiUserAgent(currentVersion),
+				accept: "application/json",
+			},
+		},
+		{
+			maxRetries: options.retry ? 2 : 0,
+			timeoutMs: options.timeoutMs ?? DEFAULT_VERSION_CHECK_TIMEOUT_MS,
+		},
+	);
+	if (!response.ok) return undefined;
+
+	const data = (await response.json()) as { version?: unknown };
+	if (typeof data.version !== "string" || !data.version.trim()) {
+		return undefined;
+	}
+	return { packageName, version: data.version.trim() };
+}
+
 export async function getLatestPiRelease(
 	currentVersion: string,
 	options: { timeoutMs?: number; retry?: boolean } = {},
 ): Promise<LatestPiRelease | undefined> {
 	if (process.env.PI_OFFLINE) return undefined;
+
+	// Luath Code is distributed on npm under its own package name. pi.dev advertises the
+	// upstream Pi package, so using it here would uninstall Luath Code and install Pi.
+	if (PACKAGE_NAME !== UPSTREAM_PACKAGE_NAME) {
+		return getLatestNpmPackageRelease(PACKAGE_NAME, currentVersion, options);
+	}
 
 	const response = await fetchWithRetry(
 		LATEST_VERSION_URL,

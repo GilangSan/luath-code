@@ -54,6 +54,7 @@ export type PackageCommand = "install" | "remove" | "update" | "list";
 type UpdateTarget = { type: "all" } | { type: "self" } | { type: "extensions"; source?: string } | { type: "models" };
 
 const DEFAULT_INSTALLER_API_BASE = "https://pi.dev/api/installer/releases";
+const UPSTREAM_PACKAGE_NAME = "@earendil-works/pi-coding-agent";
 const MANAGED_INSTALL_MARKER = "managed-install.json";
 const MANAGED_RELEASE_VERSION_RE = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 
@@ -1322,8 +1323,9 @@ export async function handlePackageCommand(
 					}
 					console.log(chalk.green(`Updated ${APP_NAME} from ${VERSION} to ${selfUpdatePlan.version}`));
 					// The pi.dev installer migrates global npm installs to a managed install
-					// that pins all dependencies. It does not migrate pnpm, yarn, or bun installs.
-					if (installMethod === "npm") {
+					// that pins all dependencies. Do not point Luath Code users at pi.dev: that
+					// installer installs upstream Pi and would remove this fork.
+					if (installMethod === "npm" && PACKAGE_NAME === UPSTREAM_PACKAGE_NAME) {
 						const installerCommand =
 							process.platform === "win32"
 								? 'powershell -c "irm https://pi.dev/install.ps1 | iex"'

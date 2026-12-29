@@ -11,7 +11,7 @@ for (const path of ["dist/bundle", "dist/modes/interactive/theme", "dist/modes/i
   cpSync(join(source, path), join(dest, path), { recursive: true, filter: file => !file.endsWith(".map") });
 const bin = "dist/bundle/cli.js";
 writeFileSync(join(dest, "package.json"), JSON.stringify({
-  name: "luath-code", version: "0.1.2", type: "module", piConfig,
+  name: "luath-code", version: "0.1.3", type: "module", piConfig,
   description: "Terminal coding agent with Luath Router and browser login",
   license: "MIT", repository: {type:"git",url:"git+https://github.com/GilangSan/luath-code.git"},
   engines: {node: ">=22.19.0"}, bin: {luath: bin, "luath-code": bin},

@@ -3,6 +3,7 @@ import {
 	checkForNewPiVersion,
 	comparePackageVersions,
 	formatVersionCheckError,
+	getLatestNpmPackageRelease,
 	getLatestPiRelease,
 	getLatestPiVersion,
 	isNewerPackageVersion,
@@ -52,6 +53,25 @@ describe("version checks", () => {
 			expect.objectContaining({
 				headers: expect.objectContaining({
 					"User-Agent": expect.stringMatching(/^pi\/1\.2\.3 /),
+					accept: "application/json",
+				}),
+			}),
+		);
+	});
+
+	it("uses the npm registry latest endpoint for a fork package", async () => {
+		const fetchMock = vi.fn(async () => Response.json({ version: "0.1.3" }));
+		vi.stubGlobal("fetch", fetchMock);
+
+		await expect(getLatestNpmPackageRelease("luath-code", "0.1.2", { retry: true })).resolves.toEqual({
+			packageName: "luath-code",
+			version: "0.1.3",
+		});
+		expect(fetchMock).toHaveBeenCalledWith(
+			"https://registry.npmjs.org/luath-code/latest",
+			expect.objectContaining({
+				headers: expect.objectContaining({
+					"User-Agent": expect.stringMatching(/^pi\/0\.1\.2 /),
 					accept: "application/json",
 				}),
 			}),
