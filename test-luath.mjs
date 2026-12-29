@@ -18,7 +18,7 @@ const run = (key, ...args) =>
           HOME: home,
           PATH: process.env.PATH,
           LUATH_KEY: key,
-          PI_SKIP_VERSION_CHECK: "1",
+          LUATH_OFFLINE: "1", PI_SKIP_VERSION_CHECK: "1",
         },
         timeout: 60000,
       },
@@ -96,6 +96,15 @@ try {
     config.providers.luath.baseUrl,
     "https://router-api.luath.web.id/v1",
   );
+  const model = config.providers.luath.models[0];
+  assert.equal(model.contextWindow, 1000000);
+  for (const size of [65536, 128000]) {
+    model.contextWindow = size;
+    writeFileSync(path, JSON.stringify(config));
+    assert.equal((await run("fixture", "--list-models", "luath")).code, 0);
+    assert.equal(JSON.parse(readFileSync(path)).providers.luath.models[0].contextWindow, size === 65536 ? 1000000 : size);
+  }
+  model.contextWindow = 1000000;
   assert.ok(!JSON.stringify(config).includes("fixture"));
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
   config.providers.luath.baseUrl =
