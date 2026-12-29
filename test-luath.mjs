@@ -1,3 +1,5 @@
+import { PhotonImage } from "@silvia-odwyer/photon-node";
+import { randomBytes } from "node:crypto";
 import { connect } from "./packages/coding-agent/src/luath-login.ts";
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
@@ -37,11 +39,16 @@ const server = createServer(async (req, res) => {
   assert.equal(q.model, "deepseek-v4.1-flash");
   assert.ok(q.stream && q.tools.some((t) => t.function.name === "read"));
   const step = ++count;
-  if (step === 2)
-    assert.ok(
-      q.messages.some((m) => Array.isArray(m.content) && m.content.some((p) => p.type === "image_url")),
-      "read image must be sent to the model",
-    );
+  if (step === 2) {
+    const image = q.messages.flatMap(m => Array.isArray(m.content) ? m.content : [])
+      .find(p => p.type === "image_url");
+    assert.ok(image, "read image must be sent to the model");
+    const data = image.image_url.url.split(",")[1];
+    assert.ok(data.length > 0 && data.length < 1024 * 1024);
+    const decoded = PhotonImage.new_from_byteslice(Buffer.from(data, "base64"));
+    assert.equal(decoded.get_width(), 768);
+    decoded.free();
+  }
   if (step === 3)
     assert.ok(
       q.messages.some(
@@ -127,10 +134,13 @@ try {
     "http://127.0.0.1:" + server.address().port + "/v1";
   writeFileSync(path, JSON.stringify(config));
   writeFileSync(join(home, "sample.txt"), "sample-42");
-  writeFileSync(
-    join(home, "sample.png"),
-    Buffer.from("iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAF0lEQVR4nGP4z8BAEiJN9aiGUQ1DSgMAkPn/Afnh+ngAAAAASUVORK5CYII=", "base64"),
-  );
+  const pixels = randomBytes(768 * 768 * 4);
+  for (let i = 3; i < pixels.length; i += 4) pixels[i] = 255;
+  const sample = new PhotonImage(pixels, 768, 768);
+  const png = sample.get_bytes();
+  sample.free();
+  assert.ok(png.length > 1024 * 1024);
+  writeFileSync(join(home, "sample.png"), png);
   const previous = globalThis.fetch;
   const key = "lr_pi_" + "b".repeat(64);
   let revoked = false;
