@@ -74,14 +74,14 @@ export async function connect(dir: string, action: string | null, open = openBro
 	if (!action && process.env.LUATH_KEY?.trim()) return;
 	if (!action && !process.stdin.isTTY) throw Error(`Run luath login to sign in at ${url}`);
 	const { code, device } = await request("start");
-	if (!/^[A-F0-9]{10}$/.test(code) || !/^[a-f0-9]{64}$/.test(device)) throw Error("Invalid device response");
+	if (!/^[A-Z2-7]{8}$/.test(code) || !/^[a-f0-9]{64}$/.test(device)) throw Error("Invalid device response");
 	console.error(
 		"Open " +
 			url +
 			"\nEnter this code within 5 minutes: " +
-			code.slice(0, 5) +
+			code.slice(0, 4) +
 			"-" +
-			code.slice(5) +
+			code.slice(4) +
 			"\nDo not share this code.",
 	);
 	open();

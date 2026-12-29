@@ -107,7 +107,7 @@ try {
   let revoked = false;
   globalThis.fetch = async (url, options) => {
     if (url.endsWith("/start"))
-      return Response.json({ code: "ABCD123456", device: "a".repeat(64) });
+      return Response.json({ code: "ABCD2345", device: "a".repeat(64) });
     if (url.endsWith("/token")) return Response.json(key);
     assert.equal(options.headers.Authorization, "Bearer " + key);
     revoked = true;
