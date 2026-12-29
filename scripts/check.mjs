@@ -3,7 +3,7 @@
 // is printed in one piece once it ends, under its name; the run fails if any step failed.
 // Biome checks only the files changed against origin/main (`biome-check.mjs --changed`); CI and `--all` check every
 // file.
-// Usage: node scripts/check.mjs [--all]
+// Usage: node scripts/check.mjs [--all] [--serial]
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
@@ -47,7 +47,15 @@ const STEPS = [
 	],
 ];
 
-const results = await Promise.all(STEPS.map(([name, cwd, args]) => run(name, cwd, args)));
+const results = [];
+if (process.argv.includes("--serial")) {
+	// Keep one TypeScript checker resident at a time on memory-constrained hosts.
+	for (const [name, cwd, args] of STEPS) {
+		results.push(await run(name, cwd, args[0] === TSC ? [...args, "--singleThreaded", "--checkers", "1"] : args));
+	}
+} else {
+	results.push(...(await Promise.all(STEPS.map(([name, cwd, args]) => run(name, cwd, args)))));
+}
 const failed = results.filter((result) => result.code !== 0);
 for (const { name, code } of failed) console.error(`check failed: ${name} (exit ${code})`);
 process.exit(failed.length === 0 ? 0 : 1);
